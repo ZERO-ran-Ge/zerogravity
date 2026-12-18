@@ -22,7 +22,7 @@ We plan to add more robotic arm designs, objects with a wider range of shapes an
 
 ## Quick start
 
-Download the ZIP from [Releases](https://github.com/orangechengbin/zerogravity/releases) or clone the repository. Extract the entire project before launching. Keep **Start-Lab.cmd**, **Grasp-Demo.cmd** and their shared **Start.cmd** together with the Python files, configs and robot manifest. Both launchers work from this folder with the [required Isaac Sim environment](#runtime-requirements). No additional project folder is needed.
+Download the ZIP from [Releases](https://github.com/ZERO-ran-Ge/zerogravity/releases) or clone the repository. Extract the entire project before launching. Keep **Start-Lab.cmd**, **Grasp-Demo.cmd** and their shared **Start.cmd** together with the Python files, configs and robot manifest. Both launchers work from this folder with the [required Isaac Sim environment](#runtime-requirements). No additional project folder is needed.
 
 Open PowerShell in the extracted folder and run **one** of the following commands. Start the lab with one cube drifting toward the gripper at 0.10 m/s. The arm tracks the approach, closes its fingers and tries to hold the cube.
 
