@@ -1,8 +1,10 @@
-# zerogravity
+# ZeroGravity - Building Embodied Intelligence Beyond Gravity
 
-zerogravity simulates space environments for **embodied AI and robotic manipulation in zero gravity and microgravity**. Our goal is to help researchers develop robotic arms that can work inside spacecraft and, eventually, outside them.
+**A Zero-Gravity Simulation and Data Generation Platform for Embodied AI**
 
-The first release focuses on a spacecraft cabin. What happens when a floating arm reaches for a drifting object? Run the same grasp with a fixed base, a free-floating arm and a floating carrier to see how the base moves in response.
+Built on **NVIDIA Isaac Sim**, ZeroGravity is an open-source platform for studying how robotic arms work in **zero gravity and microgravity**. Simulate a spacecraft cabin, capture drifting objects and record the resulting motion to train embodied AI models.
+
+What happens when a floating arm reaches for a drifting object? Run the same grasp with a fixed base, a free-floating arm and a floating carrier to see how the base moves in response.
 
 **v0.1.0**  |  **Windows 11 x64**  |  **NVIDIA Isaac Sim 6.2.0**  |  **Python 3.12**  |  **PhysX**
 
@@ -17,6 +19,8 @@ Use the simulator to collect motion data for **simulation-to-real (Sim2Real) res
 The [trajectory recorder](docs/experiments.md#trajectories) exports body poses, velocities and joint positions to CSV at 60 Hz. Each demo round has an identifier so you can separate trials before training. Compare simulated motion with measurements from hardware to assess how well a model transfers to a real robot.
 
 ## Roadmap
+
+Can we build the world's first open-source Isaac Sim platform dedicated to generating embodied AI training data for free-floating robotic arms inside spacecraft cabins?
 
 We plan to add more robotic arm designs, objects with a wider range of shapes and physical properties, and new spacecraft cabin layouts. We also plan to extend the simulator beyond the cabin to support tasks in open space, such as retrieving a drifting object outside a spacecraft.
 
