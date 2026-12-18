@@ -1,12 +1,24 @@
 # zerogravity
 
-Explore how a floating robot reacts when it reaches for a drifting object. Run a B601-RS arm in a closed 3D cabin, change gravity and compare base motion across grasp attempts.
+zerogravity simulates space environments for **embodied AI and robotic manipulation in zero gravity and microgravity**. Our goal is to help researchers develop robotic arms that can work inside spacecraft and, eventually, outside them.
+
+The first release focuses on a spacecraft cabin. What happens when a floating arm reaches for a drifting object? Run the same grasp with a fixed base, a free-floating arm and a floating carrier to see how the base moves in response.
 
 **v0.1.0**  |  **Windows 11 x64**  |  **NVIDIA Isaac Sim 6.2.0**  |  **Python 3.12**  |  **PhysX**
 
 ![ZG-Lab-01 with a B601-RS on a floating carrier](media/overview.png)
 
 [Quick start](#quick-start) | [Runtime requirements](#runtime-requirements) | [Experiment guide](docs/experiments.md) | [Physics notes](docs/physics.md) | [Robot source](docs/robot-source.md)
+
+## Data collection for Sim2Real and foundation models
+
+Use the simulator to collect motion data for **simulation-to-real (Sim2Real) research** and to build training datasets for **embodied AI foundation models**. Vary gravity, object properties and the robot's base, then record how the arm and target move before, during and after contact.
+
+The [trajectory recorder](docs/experiments.md#trajectories) exports body poses, velocities and joint positions to CSV at 60 Hz. Each demo round has an identifier so you can separate trials before training. Compare simulated motion with measurements from hardware to assess how well a model transfers to a real robot.
+
+## Roadmap
+
+We plan to add more robotic arm designs, objects with a wider range of shapes and physical properties, and new spacecraft cabin layouts. We also plan to extend the simulator beyond the cabin to support tasks in open space, such as retrieving a drifting object outside a spacecraft.
 
 ## Quick start
 
