@@ -1,0 +1,10 @@
+{
+  "gravity": "Zero", "custom_g": 2.5, "direction": [0, 0, -1],
+  "robots": 1, "mount": "carrier", "carrier_mass": 12.0,
+  "carrier_inertia": [0.24, 0.35, 0.49],
+  "seed": 8930, "count": 1, "shape": "Cube", "color": "Orange",
+  "size": 0.038, "mass": 0.085, "speed": 0.10, "spin": 0.0,
+  "friction": 1.0, "bounce": 0.0, "objects": [],
+  "spawn": "Near jaws", "catch": "Auto",
+  "demo_mount": "fixed", "demo_min": 0.07, "demo_max": 0.14, "interval": 6.0
+}

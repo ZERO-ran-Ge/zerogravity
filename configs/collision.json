@@ -1,0 +1,7 @@
+{
+  "robots": 0, "count": 0, "gravity": "Zero", "bounce": 0.9,
+  "objects": [
+    {"shape":"Sphere","color":[0.02,0.39,0.93],"size":0.18,"mass":0.4,"position":[-0.6,0,0],"velocity":[0.3,0,0],"omega":[0,0,0]},
+    {"shape":"Sphere","color":[0.97,0.16,0.04],"size":0.18,"mass":0.7,"position":[0.6,0,0],"velocity":[-0.3,0,0],"omega":[0,0,0]}
+  ]
+}

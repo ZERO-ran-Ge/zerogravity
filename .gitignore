@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.csv
+.venv/
+.env
+.cache/
+.ruff_cache/
+*.log
+*.usdc
+*.usd
+*.stl
+*.STL
+*.urdf
+*.zip
+user-scene.json
+zerogravity-runs/
