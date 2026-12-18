@@ -1,35 +1,111 @@
-# Physics notes
+# Physics of a floating manipulator
 
-## 1. Gravity changes acceleration
+[Run the experiments](results.md) | [Configure the lab](experiments.md#configuration) | [Inspect the robot model](robot-source.md)
 
-Use a right-handed world frame with +Z up. Each preset represents a uniform downward field in a stationary cabin. Custom gravity takes a finite, nonnegative magnitude in meters per second squared.
+A free arm rotates its base when it reaches. A nearby object can follow the hand for a while without touching it. To interpret either observation, first choose the system whose motion you want to explain, then identify the forces crossing its boundary.
 
-| Preset | Approximate g (m/s^2) |
-| --- | ---: |
-| Earth | 9.81 |
-| Mars | 3.71 |
-| Moon | 1.62 |
-| Zero | 0 |
-| Custom | User-defined |
+## Gravity in the cabin frame
 
-For an object released from rest, the drop before contact is g t^2 / 2. A sphere with 1 meter of clearance below its lowest point reaches the floor after about 0.45 s on Earth, 0.73 s on Mars and 1.11 s on the Moon. Collision margins and time stepping affect the first reported contact.
+The cabin is stationary in a right-handed, Z-up world. Distances are in meters, time in seconds and mass in kilograms. All dynamic bodies experience the same acceleration $\mathbf a=g\,\mathbf d/\|\mathbf d\|$. The `direction` vector defaults to [0, 0, -1] and applies to **every** gravity preset. Only `Custom` reads `custom_g`.
 
-In zero gravity, removing weight does not remove inertia. A body at rest stays at rest without other forces. Give it an initial velocity to see it drift. This approximation omits orbital gradients, drag and spacecraft disturbances. With gravity enabled, an unsupported robot falls along with the other bodies.
+| Preset | Magnitude (m/s^2) | Time to fall 1 m from rest |
+| --- | ---: | ---: |
+| Earth | 9.81 | 0.452 s |
+| Mars | 3.71 | 0.734 s |
+| Moon | 1.62 | 1.111 s |
+| Zero | 0 | Stays at rest |
+| Custom | 0 to 50 | Depends on the chosen magnitude |
 
-## 2. A free arm moves its own base
+For a body in free flight, the center of mass (COM) follows
 
-Consider the robot alone, with total mass M and center of mass R. Its linear momentum is P = M dR/dt. The rate of change of P equals the sum of external forces. The rate of change of angular momentum about R equals the external torque about R.
+$$
+\mathbf r(t)=\mathbf r_0+\mathbf v_0 t+\tfrac{1}{2}\mathbf a t^2.
+$$
 
-In zero gravity, start at rest with no contacts or external damping. Internal joint torques can rotate and translate the base while leaving the whole robot's center of mass stationary. Track all links, including the gripper. Measuring only the base origin gives a different result. A fixed mount exchanges forces and torques with the cabin, so the robot alone is no longer isolated.
+At zero gravity an object retains its mass, inertia and initial velocity. A floating arm also accelerates when gravity is enabled. A fixed mount transmits the reaction to the cabin.
 
-## 3. A collision exchanges momentum
+**Microgravity example.** Set `Custom` to 0.0001 m/s^2 along -Z. A sphere with zero initial vertical velocity drops 5 mm in 10 s relative to the cabin. A second freely drifting sphere experiences the same acceleration, so the acceleration cancels in their relative motion. In the [two-sphere experiment](results.md#two-spheres-in-microgravity), both spheres drop together while their surface gap stays at 120 mm.
 
-For two isolated bodies, the impulse on A is equal and opposite to the impulse on B. Compare mA vA + mB vB immediately before and after impact. Kinetic energy can decrease in a dissipative contact. Include external impulses when either object touches a wall or a mounted robot.
+This is a local model of motion relative to a rigid cabin. Zero gravity approximates shared free fall. A small uniform field models a prescribed residual acceleration. The scene does not integrate an orbit, gravity gradients, rotating-frame forces, vehicle attitude control, air flow or structural vibration.
 
-## 4. A steady gap can be misleading
+## Where the reaction goes
 
-Two bodies with the same velocity can drift together without touching. A short interval of constant separation alone cannot establish a grasp. Change the motion of one body and observe whether the other follows. This observation illustrates one limitation of visual inspection. It does not establish load capacity or grasp reliability.
+| System under study | External interactions to count |
+| --- | --- |
+| Fixed arm alone | Support reactions, gravity and target or wall contacts |
+| Floating arm alone | Gravity and contacts with other bodies |
+| Arm plus floating carrier | Gravity and contacts outside the assembly. The attachment forces are internal. |
+| Floating assembly plus target | Gravity and cabin contacts. Finger forces on the target are now internal. |
 
-## Measurement practice
+Consider the last system in zero gravity, away from all walls. The motors can do work and redistribute momentum among the links. They cannot change the total linear or angular momentum of this isolated system. If the target arrives with momentum, the combined COM already has a velocity before the grasp.
 
-Record the initial state, gravity, time step and base constraint. Compare physics time rather than rendered frames. Repeat the run with a smaller step before interpreting small discrepancies. Treat contacts, joint limits and collision geometry as part of the experiment.
+For link $i$, let $\mathbf p_i$ and $Q_i$ be its world origin and orientation, and $\mathbf c_i$ its local COM offset. With mass $m_i$ and total mass $M$, compute
+
+$$
+\mathbf r_i=\mathbf p_i+Q_i\mathbf c_i,\qquad
+\mathbf R=\frac{1}{M}\sum_i m_i\mathbf r_i,\qquad
+\mathbf P=M\dot{\mathbf R}.
+$$
+
+Use each rigid body once. For a carrier run include `/World/Arm0/Carrier`. The CSV provides body origins and orientations. Read local offsets and masses from the model, as the `com()` routine in [check_lab.py](../check_lab.py) does on the live stage. Averaging link origins would give each link equal weight and ignore the offsets.
+
+Angular momentum about the system COM includes both spin and motion of the link centers. Let $I_i^W$ be the inertia tensor about the link COM expressed in world axes and $\mathbf v_i$ the velocity of that COM.
+
+$$
+\mathbf H_R=\sum_i \left[I_i^W\boldsymbol\omega_i+
+(\mathbf r_i-\mathbf R)\times m_i(\mathbf v_i-\dot{\mathbf R})\right].
+$$
+
+The rates of change of $\mathbf P$ and $\mathbf H_R$ equal the net external force and external torque about $\mathbf R$, respectively. This explains how a base can counter-rotate while the COM remains nearly stationary. In the [30-degree joint test](results.md#one-joint-in-an-empty-cabin) the two floating systems each end within 0.001 mm of their initial COM. The test measures endpoint position. A full angular momentum audit would also require all link inertias and velocities throughout the motion.
+
+The default carrier adds 12 kg with principal moments (0.24, 0.35, 0.49) kg m^2. Its center starts 0.11 m below the base. To isolate the effect of inertia, keep mass, mount, initial pose and joint command fixed while varying the moments. Changing from `free` to `carrier` in the demo also changes the interception strategy.
+
+## Impact and friction
+
+During a brief isolated collision the impulses on the two bodies are opposite. For a central impact along X, take A on the left, moving toward B. Write $u$ for velocity before and $v$ for velocity after impact.
+
+$$
+m_A(v_A-u_A)=-m_B(v_B-u_B),\qquad
+e=\frac{v_B-v_A}{u_A-u_B}.
+$$
+
+In the [collision example](results.md#two-spheres-in-collision), total momentum is conserved to the precision shown, while kinetic energy decreases. The measured speed ratio describes that contact pair. The `bounce` value is a material input. For an oblique impact, compare normal velocities at the contact points, including the contribution of rotation.
+
+Friction can transmit a tangential load while the jaws squeeze. In an ideal Coulomb model a sticking contact requires $\|\mathbf F_t\|\leq\mu F_n$. Two symmetric pads each applying normal force $N$ can supply at most $2\mu N$ of tangential force in this simplified model. Accelerating an 85 g cube at 1 m/s^2 in zero gravity still requires 0.085 N. This estimate neglects torque balance, slip and changes in contact geometry. The finger drive limit alone cannot tell you $N$.
+
+The collision setup in [geometry.py](../geometry.py) uses a 1 mm contact offset and zero rest offset per collider. Keep these distances in mind when comparing visible gaps with solver contacts. The lab sets equal static and dynamic friction coefficients for each configured material. The finger proxies use friction 1.0 and restitution 0.0. The cabin boundaries use 0.55 and 0.45. Effective response depends on both contacting surfaces, geometry and solver settings.
+
+## How interception works
+
+[intercept.py](../intercept.py) uses simulated body poses and velocities. The nominal pinch point is (-0.023, 0, 0) m in the `gripper_end` frame. At 120 Hz the controller expresses the target offset $\mathbf d$ from that point and the target world velocity $\mathbf v$ in hand axes.
+
+For an incoming body with $v_z<-0.001$ m/s, the controller estimates time to the jaw plane and the projected offset as
+
+$$
+\tau=\frac{d_z}{-v_z},\qquad \mathbf b=\mathbf d+\tau\mathbf v.
+$$
+
+This short prediction treats the hand as momentarily stationary. It omits hand translation, hand rotation and future acceleration. A free arm can therefore require repeated steering corrections. The controller uses the following gates.
+
+1. Consider nominal widths up to 64 mm within 235 mm of the pinch point. Width is `0.82 * size` for a cuboid and `size` otherwise. An object already within 12 mm can qualify even without an incoming Z velocity.
+2. Reject targets more than 9 mm behind the jaw plane or predicted to miss by more than 20 mm along X or 62 mm along Y. Choose the earliest eligible crossing in the time window from -0.04 to 3.8 s. Correct lateral error with joint 1 on fixed and carrier mounts or joint 5 on the bare floating arm.
+3. Begin closing when the predicted time is at most 0.222 s, range is at most 60 mm, and projected X and Y errors are within 12 and 5 mm respectively. Ramp the finger targets over 0.265 s. A closing command can precede contact.
+4. From 0.48 s until just before 1.95 s after triggering, a distance above 29 mm causes an early miss and reopening. If transport continues, the lab checks for a distance below 30 mm just after 2.3 s and stops updating the controller. The demo starts opening at 2.12 s and withdraws the arm.
+
+The controller commands joint drives. There is no weld, suction constraint or scripted target trajectory after launch. The `Holding` and `Released` indicators describe controller decisions. They do not continuously verify contact.
+
+## What counts as a grasp
+
+For a new object, test three questions separately.
+
+1. **Where is the contact?** Compare collision shapes with the visible finger pads. A single convex hull can bridge a recess and create support across a visible gap. The B601-RS model uses two boxes per finger to represent the pad and carriage separately. Check both sides before attributing support to the pads.
+2. **Does the object follow a change in motion?** Compare [Auto and Manual](results.md#a-moving-target-and-an-open-hand) from the same initial state. Track the object in hand coordinates during the sweep. Constant distance at constant velocity is weak evidence. A stronger test varies acceleration and direction while measuring slip and rotation.
+3. **Did the transfer finish?** Measure the outgoing velocity and clearance from both fingers after opening. For a delivery task, also measure position and orientation error at the destination. Early separation, a late collision and a missed destination are different failures.
+
+The public recorder contains kinematics. A claim about contact force or retention under a specified load needs additional contact instrumentation and a defined perturbation test. Keep these labels separate when preparing training data.
+
+## Numerical limits
+
+[lab.py](../lab.py) runs CPU PhysX with the TGS solver at 240 Hz. Rigid bodies use zero linear and angular damping and a zero sleep threshold. Joint drives still have damping. Feedback runs every two steps and CSV sampling every four. Over one physics step a body traveling at 3 m/s moves 12.5 mm. Over one CSV interval it moves 50 mm. Short impacts can fall between samples.
+
+Use simulation timestamps to compare runs. Start with the [drop test](results.md#drop-test) to estimate discretization error. The release has no timestep flag. A convergence study requires a code change and control of the feedback and sampling rates as well. Track the largest deviation over time separately from the endpoint error, and never difference samples across a round reset.

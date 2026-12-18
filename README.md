@@ -10,13 +10,13 @@ What happens when a floating arm reaches for a drifting object? Run the same gra
 
 ![ZG-Lab-01 with a B601-RS on a floating carrier](media/overview.png)
 
-[Quick start](#quick-start) | [Runtime requirements](#runtime-requirements) | [Experiment guide](docs/experiments.md) | [Physics notes](docs/physics.md) | [Robot source](docs/robot-source.md)
+[Quick start](#quick-start) | [Runtime requirements](#runtime-requirements) | [Experiment guide](docs/experiments.md) | [Physics notes](docs/physics.md) | [Reference results](docs/results.md) | [Troubleshooting](docs/experiments.md#troubleshooting) | [Robot source](docs/robot-source.md)
 
 ## Data collection for Sim2Real and foundation models
 
 Use the simulator to collect motion data for **simulation-to-real (Sim2Real) research** and to build training datasets for **embodied AI foundation models**. Vary gravity, object properties and the robot's base, then record how the arm and target move before, during and after contact.
 
-The [trajectory recorder](docs/experiments.md#trajectories) exports body poses, velocities and joint positions to CSV at 60 Hz. Each demo round has an identifier so you can separate trials before training. Compare simulated motion with measurements from hardware to assess how well a model transfers to a real robot.
+The [trajectory recorder](docs/experiments.md#trajectories) exports body poses, velocities and joint positions to CSV at 60 Hz. Each demo round has an identifier so you can separate trials before training. Training tasks that need actions, contact forces, synchronized images or grasp labels require additional instrumentation. Compare simulated motion with hardware measurements when assessing transfer.
 
 ## Roadmap
 
@@ -26,9 +26,9 @@ We plan to add more robotic arm designs, objects with a wider range of shapes an
 
 ## Quick start
 
-Download the ZIP from [Releases](https://github.com/ZERO-ran-Ge/zerogravity/releases) or clone the repository. Extract the entire project before launching. Keep **Start-Lab.cmd**, **Grasp-Demo.cmd** and their shared **Start.cmd** together with the Python files, configs and robot manifest. Both launchers work from this folder with the [required Isaac Sim environment](#runtime-requirements). No additional project folder is needed.
+For the latest documentation, [download the main branch ZIP](https://github.com/ZERO-ran-Ge/zerogravity/archive/refs/heads/main.zip) or clone the repository. The [Releases page](https://github.com/ZERO-ran-Ge/zerogravity/releases) contains versioned snapshots. Extract the entire project before launching. Keep **Start-Lab.cmd**, **Grasp-Demo.cmd** and their shared **Start.cmd** together with the Python files, configs and robot manifest. Both launchers work from this folder with the [required Isaac Sim environment](#runtime-requirements). No additional project folder is needed.
 
-Open PowerShell in the extracted folder and run **one** of the following commands. Start the lab with one cube drifting toward the gripper at 0.10 m/s. The arm tracks the approach, closes its fingers and tries to hold the cube.
+Open PowerShell in the extracted folder and run **one** of the following commands. Start the lab with one cube drifting toward the gripper at 0.10 m/s. The arm tracks the approach, closes its fingers and tries to hold the cube. For a sphere, set **Shape** to **Sphere** under **04 FLOATING OBJECTS** and select **Apply + play**.
 
 ```powershell
 & ".\Start-Lab.cmd"
@@ -40,14 +40,14 @@ Start a continuous demo with a new target every six seconds of simulation time. 
 & ".\Grasp-Demo.cmd"
 ```
 
-On Windows, you can also double-click either launcher. Both call **Start.cmd**. It uses **ZG_PYTHON** if set, then an active Python venv, then a **zg620** virtual environment next to the extracted **zerogravity** folder, and finally Python on PATH. To select an interpreter explicitly, run this from the extracted folder if you followed the installation steps in its parent directory:
+On Windows, you can also double-click either launcher. Both call **Start.cmd**. It uses **ZG_PYTHON** if set, then an active Python venv, then a **zg620** virtual environment next to the extracted **zerogravity** folder, and finally Python on PATH. If you followed the installation steps below, you can select the interpreter explicitly from the extracted project folder.
 
 ```powershell
 $env:ZG_PYTHON = (Resolve-Path "..\zg620\Scripts\python.exe").Path
 & ".\Grasp-Demo.cmd"
 ```
 
-The launchers forward extra arguments such as **--output** and **--headless**. First launch verifies or retrieves 33 B601 description and mesh files (about 66 MB). Allow time for shader compilation. In the **zerogravity** panel, edit **Lab speed** or **Demo min**, **Demo max** and **Round**, then select **Apply + play**. **Reset** immediately replays the last applied lab scene. In **Auto**, a reset also restores tracking after manual movement. **Return to lab** exits the demo and starts the lab. To inspect the initial state before playing, choose **Apply + pause**.
+The launchers forward extra arguments such as **--output** and **--headless**. A launch with robot assets enabled verifies or retrieves 33 B601 description and mesh files (about 66 MB). Allow time for shader compilation. In the **zerogravity** panel, edit **Lab speed** or **Demo min**, **Demo max** and **Round**, then select **Apply + play**. **Reset** immediately replays the last applied lab scene. In **Auto**, a reset also restores tracking after manual movement. **Return to lab** exits the demo and starts the lab. To inspect the initial state before playing, choose **Apply + pause**.
 
 ### Choose the base
 
@@ -70,7 +70,7 @@ Floating demos open in **Bench** view to show the base. Choose **Grip** for a cl
 
 Open **01 INTERCEPTION** on the right. In Grasp Demo, set **Demo min** and **Demo max** to the same value for a fixed speed or choose two different values for a random speed. In Start Lab, use **Lab speed**. Click **Apply + play** after editing.
 
-The panel shows the current target speed and incoming sector. The four views below are separate rounds of the same seeded demo (`--seed 8930`).
+In Demo the panel shows the sampled launch speed and incoming sector. The four views below are separate rounds of the same seeded demo (`--seed 8930`).
 
 ![Approaches from both sides, above and below](media/directions.png)
 
@@ -97,11 +97,10 @@ Demo defaults are 0.07 to 0.14 m/s. Choose a range within 0.04 to 0.22 m/s and a
 
 | Command | Purpose |
 | --- | --- |
-| `python run.py` | Start the interactive lab |
-| `python run.py --demo` | Loop randomized grasp attempts in close-up |
-| `python run.py --no-robot --config configs/collision.json` | Start with two colliding spheres and skip robot downloads |
-| `python run.py --headless --seconds 4 --capture` | Save a trajectory and three stills without an interactive window |
-| `python run.py --test` | Run the in-engine regression suite with GUI and camera checks in a hidden window |
+| `.\Start-Lab.cmd --help` | List command-line options |
+| `.\Start-Lab.cmd --no-robot --config configs/collision.json` | Start with two colliding spheres and skip robot downloads |
+| `.\Start-Lab.cmd --headless --seconds 4 --capture` | Save a trajectory and three stills without an interactive window |
+| `.\Start-Lab.cmd --test` | Run in-engine regression checks including the panel and cameras |
 
 Outputs go to **~/zerogravity-runs** by default. Pass **--output** followed by a different directory to change it. Each launch also exports an independently reusable **ZG-Lab-01.usdc** with no robot, movable objects or gravity field. See [reusing the cabin](docs/experiments.md#reusing-the-cabin).
 
@@ -129,8 +128,8 @@ The following baseline comes from [NVIDIA's Isaac Sim 6.2.0 system requirements]
 | --- | --- |
 | CPython | 3.12.x, 64-bit, in a dedicated virtual environment |
 | PyTorch | 2.11.0, CUDA 13.0 wheel (cu130) for this setup |
-| Isaac Sim | Exact pip requirement: isaacsim[all,extscache]==6.2.0.0 |
-| Runtime packages | Kit, GUI, OpenUSD, PhysX, robot and URDF import tools, and extension caches come from the Isaac Sim installation. Keep its dependency pins. The kernel requires urllib3==2.7.0. |
+| Isaac Sim | `isaacsim[all,extscache]==6.2.0.0` |
+| Runtime packages | Kit, the GUI, OpenUSD, PhysX and extension caches come from the Isaac Sim installation. The project reads the B601-RS URDF directly. Keep its dependency pins. The kernel requires urllib3==2.7.0. |
 | Scene settings and output | JSON and CSV via the Python standard library. NumPy and the USD Python bindings are supplied by the Isaac Sim environment. No ROS setup is required. |
 | B601-RS | [Pinned URDF and mesh source](docs/robot-source.md). Keep the original relative paths. The repository does not bundle robot files. |
 
@@ -166,7 +165,7 @@ If the kernel reports an urllib3 mismatch, reinstall the pinned dependency **ins
 
 ### Verify the lab
 
-From the extracted project folder, run the two commands below. The first checks a two-sphere collision without retrieving a robot. The second runs the simulator regression checks, including grasping, base motion, reset behavior and CSV export. Both require the same GPU and runtime as the desktop app.
+From the extracted project folder, run the two commands below. The first records a two-sphere collision without retrieving a robot. The second runs the simulator regression checks, including grasping, base motion, reset behavior and CSV export. Both require the same GPU and runtime as the desktop app.
 
 ```powershell
 .\Start-Lab.cmd --no-robot --config configs/collision.json --headless --seconds 3
@@ -175,9 +174,13 @@ From the extracted project folder, run the two commands below. The first checks 
 
 Look for **Saved** after the first run and **PASS** after the second. Test details are in **checks.json** under the timestamped checks folder in your output directory.
 
-## Try the same motion twice
+## What moves when the arm reaches?
 
-Set gravity to zero and rotate one joint of the B601-RS. Run the same command twice, first with the base fixed to the cabin and then with the base free. Compare the base orientation, the world-space path of the gripper and the center of mass of the whole robot. Start with an empty cabin to isolate the effect of joint motion.
+In the empty-cabin test, rotating joint 1 by 30 degrees shifted the fixed robot's center of mass by **62.5 mm**. With a free base, the robot's center of mass ended within **0.001 mm** of its starting position even as the base rotated. The [reference runs](docs/results.md#one-joint-in-an-empty-cabin) explain how to read these values from **checks.json**.
+
+- [Compare all three mounts](docs/results.md#base-motion-during-interception) with the same incoming sphere and measure the peak base motion from CSV.
+- [Try a microgravity experiment](docs/results.md#two-spheres-in-microgravity) with two freely drifting spheres and no robot.
+- [Compare automatic and manual control](docs/results.md#a-moving-target-and-an-open-hand) and see [why a constant gap can be misleading](docs/physics.md#what-counts-as-a-grasp).
 
 ## Environment
 
@@ -187,7 +190,7 @@ Set gravity to zero and rotate one joint of the B601-RS. Run the same command tw
 
 - A simplified, ISS-inspired closed cabin with colliding walls, decks, hatches and sloping corner panels. Hiding a wall for viewing leaves its collision geometry active.
 - One Seeed Studio reBot Arm B601-RS by default. Add or remove arms. Each has six revolute joints and a parallel gripper.
-- Three mounting modes: fixed to the cabin, free-floating arm alone, or arm attached to a free-floating carrier with its own mass and inertia. Neither floating mode uses a hidden pose controller.
+- Mount the arm on a fixed support, let it float freely or attach it to a floating carrier with its own mass and inertia. Neither floating mode uses a hidden pose controller.
 - Configurable spheres, cubes, cuboids, cylinders, capsules and cones. Choose count, color, size, mass, pose, linear velocity and angular velocity. Use zero objects for baseline tests and a seed to repeat initial conditions.
 - Earth, Mars, Moon, Zero and Custom gravity. The field applies to all dynamic bodies. The cabin stays anchored in the world frame.
 - An English control panel for manual joint and gripper control, reset and playback. The short-range controller uses simulated pose and velocity to time its grasp.
