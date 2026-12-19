@@ -1,8 +1,8 @@
 # ZeroGravity - Building Embodied Intelligence Beyond Gravity
 
-**A Zero-Gravity Simulation and Data Generation Platform for Embodied AI**
+**Possibly the world's first open-source Isaac Sim platform for zero gravity simulation dedicated to embodied AI**
 
-Built on **NVIDIA Isaac Sim**, ZeroGravity is an open-source platform for studying how robotic arms work in **zero gravity and microgravity**. Simulate a spacecraft cabin, capture drifting objects and record the resulting motion to train embodied AI models.
+ZeroGravity is a simulation and data generation platform built on **NVIDIA Isaac Sim**. Study how robotic arms work in **zero gravity and microgravity** inside a spacecraft cabin, catch drifting objects and record their motion to train embodied AI models.
 
 What happens when a floating arm reaches for a drifting object? Run the same grasp with a fixed base, a free-floating arm and a floating carrier to see how the base moves in response.
 
@@ -19,8 +19,6 @@ Use the simulator to collect motion data for **simulation-to-real (Sim2Real) res
 The [trajectory recorder](docs/experiments.md#trajectories) exports body poses, velocities and joint positions to CSV at 60 Hz. Each demo round has an identifier so you can separate trials before training. Training tasks that need actions, contact forces, synchronized images or grasp labels require additional instrumentation. Compare simulated motion with hardware measurements when assessing transfer.
 
 ## Roadmap
-
-Can we build the world's first open-source Isaac Sim platform dedicated to generating embodied AI training data for free-floating robotic arms inside spacecraft cabins?
 
 We plan to add more robotic arm designs, objects with a wider range of shapes and physical properties, and new spacecraft cabin layouts. We also plan to extend the simulator beyond the cabin to support tasks in open space, such as retrieving a drifting object outside a spacecraft.
 
@@ -179,6 +177,7 @@ Look for **Saved** after the first run and **PASS** after the second. Test detai
 In the empty-cabin test, rotating joint 1 by 30 degrees shifted the fixed robot's center of mass by **62.5 mm**. With a free base, the robot's center of mass ended within **0.001 mm** of its starting position even as the base rotated. The [reference runs](docs/results.md#one-joint-in-an-empty-cabin) explain how to read these values from **checks.json**.
 
 - [Compare all three mounts](docs/results.md#base-motion-during-interception) with the same incoming sphere and measure the peak base motion from CSV.
+- [Follow the momentum](docs/results.md#following-the-momentum) from capture to release. Reconstruct the moving center of mass, measure motion within the gripper and predict where the sphere will coast.
 - [Try a microgravity experiment](docs/results.md#two-spheres-in-microgravity) with two freely drifting spheres and no robot.
 - [Compare automatic and manual control](docs/results.md#a-moving-target-and-an-open-hand) and see [why a constant gap can be misleading](docs/physics.md#what-counts-as-a-grasp).
 

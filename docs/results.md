@@ -66,6 +66,51 @@ for mode in ("fixed", "free", "carrier"):
     print(f"{mode:7} {len(rows)} samples  {mm:.2f} mm  {deg:.2f} deg")
 ```
 
+## Following the momentum
+
+The [three six-second runs](#base-motion-during-interception) above start with identical sphere velocities. Follow the speed in the cabin frame through capture, the arm sweep and release. All three curves coincide on approach. The shaded windows mark the intervals analyzed below.
+
+![Sphere speed falls during capture and settles at 152.8, 71.1 and 29.2 mm/s for the fixed, carrier and free runs](../media/target-speed.png)
+
+| Mount | Speed at 6 s (m/s) | Net impulse magnitude (mN s) | Peak shift in hand frame (mm) | Coast prediction error (mm) |
+| --- | ---: | ---: | ---: | ---: |
+| fixed | 0.152758 | 18.1776 | 0.0052 | 0.00195 |
+| free | 0.029197 | 7.5799 | 0.0055 | 0.00637 |
+| carrier | 0.071080 | 12.2335 | 0.0063 | 0.00418 |
+
+- **Impulse over 0 to 6 s** uses the [vector velocity change](physics.md#why-the-released-object-can-speed-up) of the 75 g sphere. It combines capture and release. It cannot recover peak finger force.
+- **Carry from 1.6 to 3.1 s** measures the largest change of the sphere center from its position at 1.6 s in the [moving hand frame](physics.md#measuring-slip-in-a-moving-hand). The sphere travels across the cabin with very little relative motion. This metric cannot detect spin or establish a force margin.
+- **Coast from 4 to 6 s** predicts the endpoint from the 4 s position and velocity. The sampled sphere velocity stayed constant throughout this window in each run. Small residuals describe numerical agreement within this simulation.
+
+### Does the center of mass stay still?
+
+The incoming sphere gives the complete floating system a small initial velocity. The [momentum prediction](physics.md#when-the-target-brings-momentum) includes the sphere, all ten robot links and any carrier. At each of 361 timestamps the analysis transforms the URDF mass offsets into world coordinates and compares the reconstructed COM with the predicted straight line.
+
+| Mount | Total mass including sphere (kg) | Predicted travel in 6 s (mm) | Largest deviation from prediction (mm) |
+| --- | ---: | ---: | ---: |
+| free | 6.6253 | 6.3397 | 0.00139 |
+| carrier | 18.6253 | 2.2551 | 0.00732 |
+
+In the free run the base moves up to 30.58 mm, while the combined COM follows its predicted path to within 0.002 mm at the sampled times. These measurements refer to different points. The fixed run has a support reaction, so it has no row in this table.
+
+### Recalculate both tables
+
+Run the [three demo commands](#base-motion-during-interception) first. From the project root, use Python 3.12. The following PowerShell example uses the interpreter from the [setup guide](../README.md#prepare-a-clean-environment). The [analysis script](analyze_capture.py) uses only the Python standard library. The first command after interpreter selection verifies or downloads the [pinned model](robot-source.md#robot-assets).
+
+```powershell
+$python = (Resolve-Path "..\zg620\Scripts\python.exe").Path
+$urdf = & $python .\assets.py | Select-Object -Last 1
+if ($LASTEXITCODE) { throw "Could not verify robot assets" }
+foreach ($mode in 'fixed', 'free', 'carrier') {
+    $run = Get-ChildItem ".\measurements\$mode" -Directory -Filter 'run-*' | Sort-Object Name -Descending | Select-Object -First 1
+    if (!$run) { throw "Missing run for $mode" }
+    & $python .\docs\analyze_capture.py $urdf $run.FullName
+    if ($LASTEXITCODE) { throw "Analysis failed for $mode" }
+}
+```
+
+Check the printed folder, mount, shape and seed. The script reads round 1 of the newest run in each folder. The time windows assume the default six-second demo with seed 8930. For another seed, inspect the motion before treating these windows as carry and coast. The free arm uses different steering and transport commands, so these data compare complete behaviors. They cannot isolate the effect of base inertia alone.
+
 ## A moving target and an open hand
 
 Run the default lab twice. Both trials start with the same 85 g cube on the same approach to the carrier-mounted arm. Manual mode leaves the hand open throughout this unattended trial.
