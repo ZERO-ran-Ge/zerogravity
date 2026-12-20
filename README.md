@@ -4,7 +4,7 @@
 
 Catch a drifting object inside a spacecraft cabin in **NVIDIA Isaac Sim**. Watch the base move as the arm reaches, then follow the object after the fingers open.
 
-**v0.1.0** · Windows 11 x64 · Isaac Sim 6.2.0 · Python 3.12 · PhysX
+**[v0.1.1](https://github.com/ZERO-ran-Ge/zerogravity/releases/tag/v0.1.1)** · Windows 11 x64 · Isaac Sim 6.2.0 · Python 3.12 · PhysX
 
 [Install](docs/setup.md) · [Quick start](#quick-start) · [All guides](docs/README.md) · [Reference results](docs/results.md) · [Troubleshooting](docs/experiments.md#troubleshooting)
 
@@ -12,7 +12,7 @@ Catch a drifting object inside a spacecraft cabin in **NVIDIA Isaac Sim**. Watch
 
 ## Quick start
 
-[Download the project](https://github.com/ZERO-ran-Ge/zerogravity/archive/refs/heads/main.zip) and extract the whole folder. On a new machine, [install and verify Isaac Sim](docs/setup.md) first. Double-click one launcher or run it in PowerShell from the extracted folder.
+[Download zerogravity-v0.1.1.zip](https://github.com/ZERO-ran-Ge/zerogravity/releases/download/v0.1.1/zerogravity-v0.1.1.zip) and extract the whole folder. On a new machine, [install and verify Isaac Sim](docs/setup.md) first. Double-click one launcher or run it in PowerShell from the extracted folder.
 
 | Goal | Launcher | What to look for |
 | --- | --- | --- |

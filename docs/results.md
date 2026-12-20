@@ -2,7 +2,9 @@
 
 [Project](../README.md) · [All guides](README.md) · [Setup](setup.md) · [Physics](physics.md) · [CSV fields](experiments.md#trajectories)
 
-These measurements come from the public [v0.1.0 simulator](https://github.com/ZERO-ran-Ge/zerogravity/tree/v0.1.0) on Windows with Python 3.12.14, Isaac Sim 6.2.0, PyTorch 2.11.0+cu130 and CPU PhysX at 240 Hz. Run the PowerShell commands from the extracted project folder. Times are simulated seconds. Keep the original configs. Use the reported precision to compare scales, and use the checks in [check_lab.py](../check_lab.py) for pass criteria.
+These measurements come from the public [v0.1.0 simulator](https://github.com/ZERO-ran-Ge/zerogravity/tree/v0.1.0) on Windows with Python 3.12.14, Isaac Sim 6.2.0, PyTorch 2.11.0+cu130 and CPU PhysX at 240 Hz. The v0.1.1 verification repeated the 41 in-engine checks and the three six-second interception runs with seed 8930. The base motion and capture measurements matched the reference values at the precision shown.
+
+Run the PowerShell commands from the extracted project folder. Times are simulated seconds. Keep the original configs. Use the reported precision to compare scales, and use the checks in [check_lab.py](../check_lab.py) for pass criteria.
 
 ## Choose the comparison
 

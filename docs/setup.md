@@ -6,7 +6,7 @@ Start here for a new Windows installation. If you already have Isaac Sim 6.2.0 i
 
 ## Get the project
 
-Download the [main branch ZIP](https://github.com/ZERO-ran-Ge/zerogravity/archive/refs/heads/main.zip) or clone the repository. The [Releases page](https://github.com/ZERO-ran-Ge/zerogravity/releases) contains versioned snapshots. Extract the whole project, including the launchers, configs, robot manifest and Python files. Preserve their relative paths.
+Download [zerogravity-v0.1.1.zip](https://github.com/ZERO-ran-Ge/zerogravity/releases/download/v0.1.1/zerogravity-v0.1.1.zip) for this release. For ongoing development, clone the repository or download the [main branch ZIP](https://github.com/ZERO-ran-Ge/zerogravity/archive/refs/heads/main.zip). Extract the whole project, including the launchers, configs, robot manifest and Python files. Preserve their relative paths.
 
 ## Runtime requirements
 

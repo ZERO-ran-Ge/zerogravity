@@ -15,7 +15,7 @@ from settings import DEFAULT, MOUNTS, ROOT, load, validate
 
 def arguments():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--version", action="version", version="zerogravity 0.1.0")
+    p.add_argument("--version", action="version", version="zerogravity 0.1.1")
     p.add_argument("--config", type=Path, default=ROOT / "configs/default.json")
     p.add_argument("--output", type=Path, default=Path.home() / "zerogravity-runs")
     p.add_argument(
