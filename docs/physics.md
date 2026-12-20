@@ -1,6 +1,6 @@
 # Physics of a floating manipulator
 
-[Run the experiments](results.md) | [Configure the lab](experiments.md#configuration) | [Inspect the robot model](robot-source.md)
+[Project](../README.md) · [All guides](README.md) · [Reference runs](results.md) · [Configuration](experiments.md#configuration) · [Robot model](robot-source.md)
 
 A free arm rotates its base when it reaches. A nearby object can follow the hand for a while without touching it. To interpret either observation, first choose the system whose motion you want to explain, then identify the forces crossing its boundary.
 
@@ -152,6 +152,10 @@ This short prediction treats the hand as momentarily stationary. It omits hand t
 The controller commands joint drives. There is no weld, suction constraint or scripted target trajectory after launch. The `Holding` and `Released` indicators describe controller decisions. They do not continuously verify contact.
 
 ## Measuring slip in a moving hand
+
+![Two views of an ideal carry. The sphere moves in the cabin while its center stays fixed in the hand.](../media/hand-frame.svg)
+
+**Which motion matters?** Imagine a sphere held between the fingers as the arm turns. In the left view the sphere travels with the gripper. In the right view we align both snapshots with the gripper, so the two centers coincide. This illustration shows an ideal carry. A sphere can still spin about its center.
 
 A target moving rapidly through the cabin can be nearly stationary between the fingers. Let $Q$ rotate from hand axes to world axes, $\mathbf p$ be the world position of the pinch point and $\mathbf x$ the target center. Write $\boldsymbol\omega_h$ in hand axes. The exact rotating-frame position and velocity are
 

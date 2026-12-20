@@ -1,5 +1,7 @@
 # Robot source
 
+[Project](../README.md) · [All guides](README.md) · [Asset cache](#robot-assets) · [Licensing](#attribution-and-licensing)
+
 The robot is the Seeed Studio reBot Arm B601-RS. The [reference revision](https://github.com/Seeed-Projects/reBot-DevArm/tree/35e9b94cd60e7b5b34b570e0a8e8e86319216ba7/Rebot_Arm_description/RS) is pinned for reproducibility.
 
 - [URDF](https://github.com/Seeed-Projects/reBot-DevArm/blob/35e9b94cd60e7b5b34b570e0a8e8e86319216ba7/Rebot_Arm_description/RS/urdf/ReBot_Arm_RS.urdf)
@@ -8,7 +10,7 @@ The robot is the Seeed Studio reBot Arm B601-RS. The [reference revision](https:
 
 ## Robot assets
 
-The launchers run [assets.py](../assets.py) automatically before starting Isaac Sim. To prefetch or check assets separately, run this from the extracted folder with the environment from the [setup guide](../README.md#prepare-a-clean-environment).
+The launchers run [assets.py](../assets.py) automatically before starting Isaac Sim. To prefetch or check assets separately, run this from the extracted folder with the environment from the [setup guide](setup.md#prepare-a-clean-environment).
 
 ```powershell
 & "..\zg620\Scripts\python.exe" .\assets.py

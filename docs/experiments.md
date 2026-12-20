@@ -1,6 +1,6 @@
 # ZG-Lab-01 experiment guide
 
-[Installation](../README.md#runtime-requirements) | [Grasp controls](#grasp-controls) | [Configuration](#configuration) | [Recording and replay](#trajectories) | [Troubleshooting](#troubleshooting) | [Reference results](results.md)
+[Project](../README.md) · [All guides](README.md) · [Installation](setup.md) · [Grasp controls](#grasp-controls) · [Configuration](#configuration) · [Recording and replay](#trajectories) · [Troubleshooting](#troubleshooting) · [Reference results](results.md)
 
 ## Choose a launcher
 
@@ -16,6 +16,10 @@ Open PowerShell in the project folder. Both launchers accept `--help`. Run one a
 
 ## Desktop
 
+![Playback buttons and the separate Lab base and Demo base selectors](../media/controls.png)
+
+**Start with the two selectors below Play.** Change the base for the active launcher, then choose **Apply + pause** to inspect the starting pose. Choose **Apply + play** to run the new scene.
+
 Use the zerogravity panel to control the fixed-step simulation. The Kit editor timeline is independent. Keep it stopped. Camera controls affect the view only.
 
 - **Play / Pause** advance or hold the physics state. **Reset** reloads the last applied lab configuration and starts immediately, even if you had paused or moved a slider. A reset ends recording. **Apply + play** starts with edited values. **Apply + pause** builds the edited scene at time zero and waits for **Play**.
@@ -26,6 +30,15 @@ Use the zerogravity panel to control the fixed-step simulation. The Kit editor t
 - Scroll down for scene and object controls. **New seed** rebuilds the current mode with a new sequence. **Clear bodies** removes explicit and generated objects and opens the lab paused. Set arm count to zero to remove robots.
 - **Save JSON** writes the settings to user-scene.json in the output directory, replacing the previous settings file. **Load JSON** returns to the lab paused. The file stores initial conditions. It omits elapsed time, live poses and slider movements. Use **Grasp demo** after loading to start the saved demo sequence.
 - **Record CSV** starts a new file including the current sample. **Stop CSV** closes it. Rebuilding the scene or exiting closes the file. Automatic demo round changes keep it open. A recording that starts mid-run retains the simulation time.
+
+### Which camera should I use?
+
+| Bench | Wrist |
+| --- | --- |
+| ![Bench view of an orange cube above the arm on a floating carrier](../media/bench.png) | ![Wrist view of the opening between the fingers](../media/wrist.png) |
+| Check the base against the cabin and follow the approaching cube. | Check the opening and local alignment. The cube can start outside this view. |
+
+These views come from the same initial lab scene. Switch cameras before changing the scene if a target appears to be missing. **Grip** gives an external close-up.
 
 ## Grasp controls
 
@@ -58,6 +71,38 @@ Shape and color change between consecutive rounds. The generator chooses a cube,
 Before physics starts, the wrist rolls to present the opening toward the incoming object. During the catch, the controller compensates for the wrist angle and levels the fingers for release. The controller commands a 32-degree sweep of joint 1 and opens the fingers during motion. Contact and momentum determine the outgoing trajectory. The controller never attaches the target to the fingers or writes its pose during a round.
 
 Edit **Demo min**, **Demo max** and **Round**. Use equal speeds for a constant launch speed. The default round lasts 6 simulated seconds, including time for release and withdrawal. Rounds restart automatically even after a miss. Pausing also pauses the countdown. Use **New seed** for a different sequence or pass **--seed 8930** to repeat one. Without a seed or custom configuration the demo launcher chooses a fresh seed.
+
+### Repeat a speed or vary the approach
+
+![Four separate rounds approach from the two sides, above and below, using seed 8930](../media/directions.png)
+
+Run any one example from PowerShell. Speeds are in m/s. The desktop demo loops until you pause, switch to the lab or exit.
+
+```powershell
+# Catch one incoming object on a floating carrier
+.\Start-Lab.cmd --speed 0.12
+
+# Control the arm yourself
+.\Start-Lab.cmd --manual --speed 0.06
+
+# Sample a new approach speed every eight simulated seconds
+.\Grasp-Demo.cmd --speed-min 0.08 --speed-max 0.16 --interval 8
+
+# Keep speed fixed and repeat the same sequence on each launch
+.\Grasp-Demo.cmd --speed 0.10 --seed 8930
+
+# Record four six-second rounds and exit
+.\Grasp-Demo.cmd --headless --seconds 24 --seed 8930
+```
+
+Demo defaults are 0.07 to 0.14 m/s. Choose a range within 0.04 to 0.22 m/s and a round length of 6 to 60 s. See [grasp controls and limits](#grasp-controls).
+
+| Command | Purpose |
+| --- | --- |
+| `.\Start-Lab.cmd --help` | List command-line options |
+| `.\Start-Lab.cmd --no-robot --config configs/collision.json` | Start with two colliding spheres and skip robot downloads |
+| `.\Start-Lab.cmd --headless --seconds 4 --capture` | Save a trajectory and three stills without an interactive window |
+| `.\Start-Lab.cmd --test` | Run in-engine regression checks including the panel and cameras |
 
 ## Which settings apply
 
@@ -115,6 +160,10 @@ The default output root is `$HOME\zerogravity-runs`. Each unattended run creates
 
 ### Reading the CSV
 
+![Eight physics steps, four feedback updates and three recorded states including the initial state](../media/sampling.svg)
+
+**Follow one recording from rest.** Each bar is one physics step. For automatic tracking, each dot marks a controller update before a step. Each square marks a recorded state. At the eighth boundary the next update would start a new block. An impact between two squares can go unobserved in the CSV.
+
 One sample contains a row per rigid body, including each robot link and any carrier. The solver advances at 240 Hz and the recorder samples every fourth step (60 Hz). Parse with a CSV reader because RGB triples contain commas.
 
 | Columns | Interpretation |
@@ -133,7 +182,7 @@ For training, keep paired seeds and replays together when splitting data. The CS
 
 | Symptom | What to check |
 | --- | --- |
-| A launcher exits before a window appears | Start it from PowerShell. Check `ZG_PYTHON`, [runtime versions and license setup](../README.md#check-the-runtime-before-loading-a-scene). For asset errors see the [cache guide](robot-source.md#robot-assets). |
+| A launcher exits before a window appears | Start it from PowerShell. Check `ZG_PYTHON`, [runtime versions and license setup](setup.md#check-the-runtime-before-loading-a-scene). For asset errors see the [cache guide](robot-source.md#robot-assets). |
 | The base seems fixed | Check the top status line for **LAB** or **DEMO** and the active mount. Change the corresponding selector and press **Apply + play**. Use **Bench** and watch **Base 1 offset** during the sweep. **Free cam** affects only the camera. |
 | The gripper stays open after Reset | Select **Lab control / Auto**, **Lab spawn / Near jaws**, one arm, one generated 0.038 m cube, **Zero** gravity and **Lab speed** 0.10. Choose **Apply + play**. Reset discards unapplied edits and keeps an explicitly applied Manual setting. |
 | Demo ends when resetting | **Reset** and **Return to lab** both start the lab. To restart Demo at round 1, use **Apply + play** while still in Demo. |

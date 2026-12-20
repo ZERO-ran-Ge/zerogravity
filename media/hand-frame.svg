@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720pt" height="273.75pt" viewBox="0 0 960 365" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif" fill="#16334d" font-size="19">
+<title id="title">One carry motion in two coordinate frames</title>
+<desc id="desc">A gripper moves and rotates in the cabin. The orange sphere travels with it. Expressed in hand coordinates, both sphere centers coincide.</desc>
+<rect width="720pt" height="273.75pt" rx="12" fill="#f4f8fb"/>
+<path d="M480 27V340" stroke="#c4d4df" stroke-width="2"/>
+<g id="cabin">
+ <text x="32" y="45" font-size="24" font-weight="bold">Cabin frame</text>
+ <path d="M60 83V285H430" stroke="#688298" stroke-width="2.5" fill="none"/>
+ <path d="M54 88l6-12 6 12z M425 279l12 6-12 6z" fill="#688298"/>
+ <g id="first" transform="translate(160 218)">
+  <path d="M-27 -50H30V-24H-27V24H30V50H-27V63H-59V-63H-27Z" fill="#afc7d8" stroke="#38596f" stroke-width="2"/>
+  <circle r="23" fill="#e38a37" stroke="#9b4e17" stroke-width="2"/>
+  <circle r="3.5" fill="#16334d"/>
+ </g>
+ <g id="later" transform="matrix(0.8660254 -0.5 0.5 0.8660254 340 135)">
+  <path d="M-27 -50H30V-24H-27V24H30V50H-27V63H-59V-63H-27Z" fill="#afc7d8" stroke="#38596f" stroke-width="2"/>
+  <circle r="23" fill="#e38a37" stroke="#9b4e17" stroke-width="2"/>
+  <circle r="3.5" fill="#16334d"/>
+ </g>
+ <path d="M181 196 Q230 125 300 132" fill="none" stroke="#087967" stroke-width="3" stroke-dasharray="7 5"/>
+ <path d="M297 125l14 8-15 5z" fill="#087967"/>
+ <text x="113" y="138">Start</text><text x="333" y="251">Later</text>
+ <text x="240" y="335" text-anchor="middle">The sphere moves across the cabin.</text>
+</g>
+<g id="hand">
+ <text x="510" y="45" font-size="24" font-weight="bold">Hand frame</text>
+ <g transform="translate(702 179)">
+  <path d="M-40 -75H45V-36H-40V36H45V75H-40V95H-88V-95H-40Z" fill="#afc7d8" stroke="#38596f" stroke-width="2"/>
+  <circle r="35" fill="#e38a37" stroke="#9b4e17" stroke-width="2"/>
+  <path d="M-64 -58V50 M-64 0H72" fill="none" stroke="#38596f" stroke-width="2.5"/>
+  <path d="M-70 -53l6-12 6 12z M68 -6l12 6-12 6z" fill="#38596f"/>
+  <circle r="5" fill="#16334d"/>
+ </g>
+ <path d="M708 175L792 117H911" stroke="#087967" stroke-width="2.5" fill="none"/>
+ <text x="792" y="104">Both centers</text>
+ <text x="720" y="335" text-anchor="middle">The center stays between the fingers.</text>
+</g>
+</svg>

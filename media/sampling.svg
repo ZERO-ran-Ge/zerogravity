@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720pt" height="231pt" viewBox="0 0 960 308" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif" fill="#17324b" font-size="20">
+<title id="title">Physics, feedback and recording clocks</title>
+<desc id="desc">For eight physics steps the controller updates before steps zero, two, four and six. Recording from the start saves states at zero, four and eight.</desc>
+<rect width="720pt" height="231pt" rx="10" fill="#f4f8fb"/>
+<g id="ticks" stroke="#d1dce4" stroke-width="1.5">
+ <path d="M260 67V246 M342 67V246 M424 67V246 M506 67V246 M588 67V246 M670 67V246 M752 67V246 M834 67V246 M916 67V246"/>
+</g>
+<g id="indices" text-anchor="middle">
+ <text x="260" y="48">0</text><text x="342" y="48">1</text><text x="424" y="48">2</text><text x="506" y="48">3</text><text x="588" y="48">4</text><text x="670" y="48">5</text><text x="752" y="48">6</text><text x="834" y="48">7</text><text x="916" y="48">8</text>
+</g>
+<text x="26" y="48" font-weight="bold">Step boundary</text>
+<g id="physics"><text x="26" y="103">PhysX · 240 Hz</text>
+ <path d="M262 96h78m4 0h78m4 0h78m4 0h78m4 0h78m4 0h78m4 0h78m4 0h78" stroke="#7e9fbd" stroke-width="18"/></g>
+<g id="feedback"><text x="26" y="166">Controller · 120 Hz</text>
+ <path d="M260 159H916" stroke="#96b5b0" stroke-width="2"/>
+ <g fill="#057766"><circle cx="260" cy="159" r="10"/><circle cx="424" cy="159" r="10"/><circle cx="588" cy="159" r="10"/><circle cx="752" cy="159" r="10"/></g>
+</g>
+<g id="recorder"><text x="26" y="229">Motion CSV · 60 Hz</text>
+ <path d="M260 222H916" stroke="#b5a084" stroke-width="2"/>
+ <g fill="#aa561a"><rect x="250" y="212" width="20" height="20"/><rect x="578" y="212" width="20" height="20"/><rect x="906" y="212" width="20" height="20"/></g>
+</g>
+<text x="26" y="280" font-weight="bold">Simulated time</text>
+<g text-anchor="middle"><text x="260" y="280">0 ms</text><text x="588" y="280">16.67 ms</text><text x="897" y="280">33.33 ms</text></g>
+</svg>

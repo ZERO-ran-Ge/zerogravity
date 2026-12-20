@@ -29,6 +29,8 @@ from robot import HOME, install, roll_wrist
 from settings import GRAVITY, centers, population, validate
 
 HZ = 240
+CONTROL_STRIDE = 2  # 120 Hz
+CSV_STRIDE = 4  # 60 Hz
 
 COLUMNS = [
     "time_s",
@@ -279,7 +281,7 @@ class Lab:
             if self.demo and self.frame and self.frame % period == 0:
                 self.next_round()
             t = self.frame / HZ
-            if self.catchers and self.frame % 2 == 0:
+            if self.catchers and self.frame % CONTROL_STRIDE == 0:
                 if self.frame:
                     self.phys.update_transformations(False, True, True, False)
                 for ctrl in self.catchers:
@@ -287,7 +289,7 @@ class Lab:
             self.sim.simulate(1 / HZ, t)
             self.sim.fetch_results()
             self.frame += 1
-            capture = self.file and self.frame % 4 == 0
+            capture = self.file and self.frame % CSV_STRIDE == 0
             if capture or _ == steps - 1:
                 self.phys.update_transformations(False, True, True, False)
                 if capture:

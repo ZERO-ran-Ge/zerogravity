@@ -5,6 +5,7 @@ import csv
 import json
 import math
 import xml.etree.ElementTree as ET
+from itertools import groupby
 from pathlib import Path
 
 TARGET = "/World/Target"
@@ -70,6 +71,27 @@ def relative(frame):
     return rotate(frame[HAND], delta, inverse=True)
 
 
+def first_round(path, model):
+    """Read a single complete round in recorder order, retaining one frame at a time."""
+    with path.open(newline="") as stream:
+        rows = csv.DictReader(stream)
+        count = 0
+        for (trial, t), group in groupby(rows, lambda r: (r["round"], float(r["time_s"]))):
+            if trial != "1":
+                break
+            frame = {}
+            for row in group:
+                if row["body"] in frame:
+                    raise ValueError(f"Duplicate body at {t} s")
+                frame[row["body"]] = row
+            if t != count / 60 or frame.keys() != model.keys():
+                raise ValueError(f"Unexpected timestamp or bodies at {t} s")
+            yield t, frame
+            count += 1
+    if count != 361:
+        raise ValueError("Expected 361 samples in the first six-second round.")
+
+
 def analyze(folder, urdf):
     run = json.loads((folder / "run.json").read_text())
     scene = json.loads((folder / "scene.json").read_text())
@@ -77,48 +99,46 @@ def analyze(folder, urdf):
         raise ValueError("Use Grasp-Demo with a six-second interval.")
     model = dict(centers(urdf, scene))
     total = sum(mass for mass, _ in model.values())
-    frames = {}
-    with (folder / "motion.csv").open(newline="") as stream:
-        for row in csv.DictReader(stream):
-            if row["round"] != "1":
-                break
-            frames.setdefault(float(row["time_s"]), {})[row["body"]] = row
-    if set(frames) != {i / 60 for i in range(361)} or any(
-        frame.keys() != model.keys() for frame in frames.values()
-    ):
-        raise ValueError("Expected a complete first round with the pinned B601-RS model.")
+    floating = scene["demo_mount"] != "fixed"
+    drift = change = residual = displacement = rotation = 0.0
+    for t, frame in first_round(folder / "motion.csv", model):
+        target = frame[TARGET]
+        base = frame["/World/Arm0/base_link"]
+        if t == 0:
+            initial = velocity(target)
+            shape = target["shape"]
+            base_start = position(base)
+            if floating:
+                origin = center_of_mass(frame, model, total)
 
-    target = frames[0][TARGET]
-    initial = velocity(target)
-    final = velocity(frames[6][TARGET])
-    print(folder, scene["demo_mount"], target["shape"], "seed", scene["seed"])
+        # All three reference runs start with identity base orientation.
+        displacement = max(displacement, math.dist(base_start, position(base)))
+        w, *xyz = vector(base, "qw qx qy qz")
+        rotation = max(rotation, 2 * math.atan2(math.hypot(*xyz), abs(w)))
+        if floating:
+            predicted = add(origin, initial, t * MASS / total)
+            residual = max(residual, math.dist(center_of_mass(frame, model, total), predicted))
+        if t == 1.6:
+            reference = relative(frame)
+        if 1.6 <= t <= 3.1:
+            drift = max(drift, math.dist(reference, relative(frame)))
+        if t == 4:
+            coast = velocity(target)
+            prediction = add(position(target), coast, 2)
+        if t >= 4:
+            change = max(change, math.dist(coast, velocity(target)))
+
+    final = velocity(target)
+    error = math.dist(prediction, position(target))
+    print(folder, scene["demo_mount"], shape, "seed", scene["seed"])
+    print(f"Peak base displacement (mm): {1000 * displacement:.2f}")
+    print(f"Peak base rotation (deg): {math.degrees(rotation):.2f}")
     print(f"Speed at 6 s (m/s): {math.hypot(*final):.6f}")
     print(f"Net target impulse (mN s): {1000 * MASS * math.dist(initial, final):.4f}")
-    reference = relative(frames[1.6])
-    drift = max(
-        math.dist(reference, relative(frame))
-        for t, frame in frames.items()
-        if 1.6 <= t <= 3.1
-    )
     print(f"Peak hand-frame change from 1.6 to 3.1 s (mm): {1000 * drift:.4f}")
-    start = frames[4][TARGET]
-    prediction = add(position(start), velocity(start), 2)
-    error = math.dist(prediction, position(frames[6][TARGET]))
     print(f"Coast prediction error at 6 s (mm): {1000 * error:.5f}")
-    change = max(
-        math.dist(velocity(start), velocity(frame[TARGET]))
-        for t, frame in frames.items()
-        if t >= 4
-    )
     print(f"Peak velocity change from 4 to 6 s (mm/s): {1000 * change:.6f}")
-
-    if scene["demo_mount"] != "fixed":
-        origin = center_of_mass(frames[0], model, total)
-        # All arm links and the optional carrier start at rest.
-        residual = max(
-            math.dist(center_of_mass(frame, model, total), add(origin, initial, t * MASS / total))
-            for t, frame in frames.items()
-        )
+    if floating:
         print(f"Predicted COM travel (mm): {6000 * MASS * math.hypot(*initial) / total:.4f}")
         print(f"Peak COM residual (mm): {1000 * residual:.5f}")
 

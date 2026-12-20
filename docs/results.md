@@ -1,8 +1,17 @@
 # Reproducing the reference runs
 
-[Setup](../README.md#runtime-requirements) | [Physics](physics.md) | [CSV fields](experiments.md#trajectories)
+[Project](../README.md) · [All guides](README.md) · [Setup](setup.md) · [Physics](physics.md) · [CSV fields](experiments.md#trajectories)
 
 These measurements come from the public [v0.1.0 simulator](https://github.com/ZERO-ran-Ge/zerogravity/tree/v0.1.0) on Windows with Python 3.12.14, Isaac Sim 6.2.0, PyTorch 2.11.0+cu130 and CPU PhysX at 240 Hz. Run the PowerShell commands from the extracted project folder. Times are simulated seconds. Keep the original configs. Use the reported precision to compare scales, and use the checks in [check_lab.py](../check_lab.py) for pass criteria.
+
+## Choose the comparison
+
+| Question | Experiment | Hold constant |
+| --- | --- | --- |
+| Does moving one joint move the base? | [Empty cabin](#one-joint-in-an-empty-cabin) | The commanded joint angle |
+| What happens during a catch? | [Three mounts](#base-motion-during-interception) | The incoming sphere and seed. The controller varies by mount. |
+| Does the sphere move within the hand? | [Carry and release](#following-the-momentum) | The time window and reference frame |
+| Can the recorder resolve a collision? | [Two spheres](#two-spheres-in-collision) | The initial state and sampling interval |
 
 ## One joint in an empty cabin
 
@@ -26,6 +35,10 @@ The anchored arm moves its COM by about 6.25 cm. Both floating systems rotate th
 
 ## Base motion during interception
 
+![Three mounts at 4.5 seconds, showing instantaneous displacements and rotations](../media/bases.png)
+
+**Read the labels as a snapshot.** The table below reports peaks over the whole round, so a value in this image may be lower.
+
 Run a complete six-second demo round for each mount. Seed 8930 produces the same incoming sphere in all three runs (38 mm diameter, 75 g, sector -Y, speed 0.093338 m/s). The free arm steers with the wrist and extends the elbow. For a comparison with identical joint commands, use the empty-cabin test above.
 
 ```powershell
@@ -43,28 +56,7 @@ foreach ($mode in 'fixed', 'free', 'carrier') {
 
 Each column takes a separate maximum over 361 samples at 60 Hz. The peaks may occur at different times. Displacement measures the distance from the initial base origin. Rotation measures the shortest angle from the initial orientation. Neither measures COM drift or grasp reliability.
 
-To calculate the table, save this as `measurements/compare.py` and run `py -3.12 compare.py` from inside `measurements`. It reads the latest run in each folder using only the Python standard library.
-
-```python
-from pathlib import Path
-import csv, math
-
-def pose(row):
-    return tuple(float(row[k]) for k in ("x_m", "y_m", "z_m"))
-
-for mode in ("fixed", "free", "carrier"):
-    path = max(Path(mode).glob("run-*/motion.csv"))
-    with path.open(newline="") as stream:
-        rows = [r for r in csv.DictReader(stream)
-                if r["body"] == "/World/Arm0/base_link" and r["round"] == "1"]
-    start = pose(rows[0])
-    mm = max(1000 * math.dist(start, pose(r)) for r in rows)
-    # The base starts at the identity rotation in these scenes.
-    deg = max(math.degrees(2 * math.atan2(
-        math.hypot(float(r["qx"]), float(r["qy"]), float(r["qz"])),
-        abs(float(r["qw"])))) for r in rows)
-    print(f"{mode:7} {len(rows)} samples  {mm:.2f} mm  {deg:.2f} deg")
-```
+Use the [analysis command below](#recalculate-both-tables) to calculate both peak values directly from the base link. Each reference run starts with the identity base orientation.
 
 ## Following the momentum
 
@@ -95,7 +87,7 @@ In the free run the base moves up to 30.58 mm, while the combined COM follows it
 
 ### Recalculate both tables
 
-Run the [three demo commands](#base-motion-during-interception) first. From the project root, use Python 3.12. The following PowerShell example uses the interpreter from the [setup guide](../README.md#prepare-a-clean-environment). The [analysis script](analyze_capture.py) uses only the Python standard library. The first command after interpreter selection verifies or downloads the [pinned model](robot-source.md#robot-assets).
+Run the [three demo commands](#base-motion-during-interception) first. From the project root, use Python 3.12. The following PowerShell example uses the interpreter from the [setup guide](setup.md#prepare-a-clean-environment). The [analysis script](analyze_capture.py) uses only the Python standard library. The first command after interpreter selection verifies or downloads the [pinned model](robot-source.md#robot-assets).
 
 ```powershell
 $python = (Resolve-Path "..\zg620\Scripts\python.exe").Path

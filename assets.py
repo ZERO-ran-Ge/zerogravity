@@ -39,7 +39,7 @@ def fetch():
                     data = src.read()
                 if not valid(data):
                     raise ValueError("Git blob hash mismatch: " + name)
-                tmp = path.with_suffix(f".{os.getpid()}.part")
+                tmp = path.with_name(f"{path.name}.{os.getpid()}.part")
                 tmp.write_bytes(data)
                 tmp.replace(path)
                 print("Verified", name, flush=True)

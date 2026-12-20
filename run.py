@@ -53,6 +53,31 @@ def arguments():
     return args
 
 
+def scene_config(a):
+    """Apply CLI overrides before loading Kit. Tests always start from the reference scene."""
+    if a.test:
+        return DEFAULT.copy()
+    c = load(a.config)
+    for key in ("interval", "demo_min", "demo_max", "seed"):
+        value = getattr(a, key)
+        if value is not None:
+            c[key] = value
+    if a.demo and a.seed is None and a.config == ROOT / "configs/default.json":
+        c["seed"] = secrets.randbits(31)
+    if a.mount is not None:
+        c["demo_mount" if a.demo else "mount"] = a.mount
+    if a.speed is not None:
+        if a.demo:
+            c["demo_min"] = c["demo_max"] = a.speed
+        else:
+            c["speed"] = a.speed
+    if a.manual:
+        c["catch"] = "Manual"
+    if a.no_robot:
+        c["robots"] = 0
+    return validate(c)
+
+
 def set_view(name):
     from omni.kit.viewport.utility import get_active_viewport
 
@@ -130,23 +155,7 @@ def main(app, a, c, urdf):
 
 if __name__ == "__main__":
     a = arguments()
-    c = DEFAULT.copy() if a.test else load(a.config)
-    if not a.test:
-        for key in ("interval", "demo_min", "demo_max", "seed"):
-            if getattr(a, key) is not None:
-                c[key] = getattr(a, key)
-        if a.demo and a.seed is None and a.config == ROOT / "configs/default.json":
-            c["seed"] = secrets.randbits(31)
-        if a.mount is not None:
-            c["demo_mount" if a.demo else "mount"] = a.mount
-        if a.speed is not None:
-            if a.demo:
-                c["demo_min"] = c["demo_max"] = a.speed
-            else:
-                c["speed"] = a.speed
-        if a.manual:
-            c["catch"] = "Manual"
-        validate(c)
+    c = scene_config(a)
     if a.seconds is None:
         a.seconds = c["interval"] if a.demo else 4.0
     try:
@@ -158,8 +167,6 @@ if __name__ == "__main__":
         ) from None
     if installed != "6.2.0.0":
         raise SystemExit(f"Found isaacsim {installed}. Use NVIDIA Isaac Sim 6.2.0 (pip 6.2.0.0).")
-    if a.no_robot:
-        c["robots"] = 0
     urdf = None if a.no_robot else fetch()
     sys.argv = sys.argv[:1]
     from isaacsim import SimulationApp
